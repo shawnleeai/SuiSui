@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String        @id @default(cuid())
+  phone          String        @unique
+  name           String
+  avatar         String?
+  petName        String        @default("岁岁")
+  petType        String        @default("cat")
+  petHunger      Int           @default(50)
+  petEnergy      Int           @default(50)
+  petMood        Int           @default(70)
+  familyCircleId String?
+  familyCircle   FamilyCircle? @relation(fields: [familyCircleId], references: [id], onDelete: SetNull)
+  role           String        @default("member")
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  healthRecords HealthRecord[]
+  chatMessages  ChatMessage[]
+  medications   Medication[]
+  notifications Notification[]
+
+  @@index([familyCircleId])
+}
+
+model FamilyCircle {
+  id         String   @id @default(cuid())
+  name       String
+  inviteCode String   @unique
+  createdAt  DateTime @default(now())
+  members    User[]
+
+  @@index([inviteCode])
+}
+
+model HealthRecord {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type       String
+  value      String
+  recordedAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([recordedAt])
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      String
+  content   String
+  emotion   String?
+  action    String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model Medication {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  time      String
+  dosage    String?
+  enabled   Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([userId, time])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  content   String
+  type      String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([userId, read])
+  @@index([createdAt])
+}

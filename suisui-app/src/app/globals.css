@@ -1,0 +1,207 @@
+@import "tailwindcss";
+
+:root {
+  --color-primary: #FF9F40;
+  --color-primary-light: #FFB347;
+  --color-secondary: #7FD8BE;
+  --color-accent: #6C9BCF;
+  --color-warning: #FF6B6B;
+  --color-bg: #FAFAF5;
+  --color-card: #FFFFFF;
+  --color-text: #2D3436;
+  --color-text-secondary: #636E72;
+  --color-border: #E8E8E0;
+}
+
+.dark {
+  --color-primary: #FFB347;
+  --color-primary-light: #FF9F40;
+  --color-secondary: #5BC4A8;
+  --color-accent: #8FB4DC;
+  --color-warning: #FF8585;
+  --color-bg: #1A1A2E;
+  --color-card: #252542;
+  --color-text: #ECECEC;
+  --color-text-secondary: #A0A0B0;
+  --color-border: #3A3A5C;
+}
+
+@theme inline {
+  --color-background: var(--color-bg);
+  --color-foreground: var(--color-text);
+  --color-primary: #FF9F40;
+  --color-primary-light: #FFB347;
+  --color-secondary: #7FD8BE;
+  --color-accent: #6C9BCF;
+  --color-warning: #FF6B6B;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: -apple-system, "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  max-width: 430px;
+  margin: 0 auto;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* 自定义滚动条 */
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #ddd;
+  border-radius: 4px;
+}
+
+/* 灵宠动画关键帧 */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(-20px) scale(1.05); }
+  50% { transform: translateY(-10px) scale(0.98); }
+  70% { transform: translateY(-15px) scale(1.02); }
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-5deg); }
+  75% { transform: rotate(5deg); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+  20%, 40%, 60%, 80% { transform: translateX(4px); }
+}
+
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+
+@keyframes blink {
+  0%, 45%, 55%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 5px rgba(255, 159, 64, 0.3); }
+  50% { box-shadow: 0 0 20px rgba(255, 159, 64, 0.6); }
+}
+
+@keyframes confetti-fall {
+  0% { transform: translateY(-100%) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+@keyframes slideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+
+.animate-float { animation: float 3s ease-in-out infinite; }
+.animate-bounce-pet { animation: bounce 0.8s ease-in-out; }
+.animate-wiggle { animation: wiggle 0.5s ease-in-out infinite; }
+.animate-shake { animation: shake 0.5s ease-in-out; }
+.animate-heartbeat { animation: heartbeat 1s ease-in-out infinite; }
+.animate-blink { animation: blink 3s ease-in-out infinite; }
+.animate-pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+.animate-breathe { animation: breathe 3s ease-in-out infinite; }
+.animate-slide-up { animation: slideUp 0.4s ease-out forwards; }
+
+/* 状态条渐变 */
+.progress-hunger { background: linear-gradient(90deg, #FF6B6B, #FF9F40); }
+.progress-energy { background: linear-gradient(90deg, #6C9BCF, #7FD8BE); }
+.progress-mood { background: linear-gradient(90deg, #FF6B6B, #FF69B4); }
+
+/* 灵宠背景渐变 */
+.pet-bg-gradient {
+  background: linear-gradient(180deg, #FFF5E6 0%, #FFE8CC 50%, #FAFAF5 100%);
+}
+
+.dark .pet-bg-gradient {
+  background: linear-gradient(180deg, #2A2A4A 0%, #252542 50%, #1A1A2E 100%);
+}
+
+/* 渐变动画 */
+@keyframes gradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.animate-gradient {
+  animation: gradient 3s ease infinite;
+}
+
+/* 滚动条隐藏 */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* 毛玻璃效果 */
+.glass {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.dark .glass {
+  background: rgba(37, 37, 66, 0.7);
+}
+
+/* 卡片悬浮效果 */
+.card-hover {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+}
+
+/* 按钮涟漪效果 */
+.ripple {
+  position: relative;
+  overflow: hidden;
+}
+
+.ripple::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.3) 10%, transparent 10.01%);
+  background-repeat: no-repeat;
+  background-position: 50%;
+  transform: scale(10, 10);
+  opacity: 0;
+  transition: transform 0.5s, opacity 0.5s;
+}
+
+.ripple:active::after {
+  transform: scale(0, 0);
+  opacity: 1;
+  transition: 0s;
+}
