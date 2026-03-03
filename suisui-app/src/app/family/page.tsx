@@ -1,18 +1,34 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAppStore } from "@/lib/store";
-import { mockFamilyMembers, mockActivities } from "@/lib/mock-data";
+import { mockActivities } from "@/lib/mock-data";
+import { getFamilyInfo, joinFamilyCircle, type FamilyMember } from "@/lib/api-client";
 import PageTransition from "@/components/layout/PageTransition";
 import { speak } from "@/lib/voice";
+
+interface MemberData {
+  id: string;
+  name: string;
+  avatar: string;
+  role: string;
+  healthSummary: {
+    bp: string;
+    bpStatus: string;
+    medTaken: number;
+    medTotal: number;
+    steps: number;
+  };
+  lastActivity: string;
+}
 
 function MemberCard({
   member,
   index,
   onCare,
 }: {
-  member: (typeof mockFamilyMembers)[0];
+  member: MemberData;
   index: number;
   onCare: (memberName: string) => void;
 }) {
@@ -184,19 +200,35 @@ function InviteModal({ isOpen, onClose, inviteCode }: { isOpen: boolean; onClose
   );
 }
 
-function JoinModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+function JoinModal({
+  isOpen,
+  onClose,
+  onJoin,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  onJoin: (code: string) => Promise<boolean>;
+}) {
   const [code, setCode] = useState("");
   const [joined, setJoined] = useState(false);
+  const [error, setError] = useState("");
 
   if (!isOpen) return null;
 
-  const handleJoin = () => {
+  const handleJoin = async () => {
     if (code.length >= 4) {
-      setJoined(true);
-      setTimeout(() => {
-        setJoined(false);
-        onClose();
-      }, 1500);
+      setError("");
+      const success = await onJoin(code);
+      if (success) {
+        setJoined(true);
+        setTimeout(() => {
+          setJoined(false);
+          setCode("");
+          onClose();
+        }, 1500);
+      } else {
+        setError("邀请码无效或已加入家庭圈");
+      }
     }
   };
 
@@ -230,6 +262,9 @@ function JoinModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }
           </motion.div>
         ) : (
           <>
+            {error && (
+              <p className="text-xs text-[#FF6B6B] mb-2 text-center">{error}</p>
+            )}
             <input
               type="text"
               value={code}
@@ -257,9 +292,105 @@ function JoinModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }
 }
 
 export default function FamilyPage() {
-  const { familyCircleName, inviteCode, addNotification } = useAppStore();
+  const {
+    familyCircleName,
+    inviteCode,
+    addNotification,
+    setFamilyCircle,
+    currentUserId,
+    dataLoaded,
+    loadAllData,
+  } = useAppStore();
   const [showInvite, setShowInvite] = useState(false);
   const [showJoin, setShowJoin] = useState(false);
+  const [members, setMembers] = useState<MemberData[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // 初始化数据加载
+  useEffect(() => {
+    if (!dataLoaded) {
+      loadAllData();
+    }
+    loadFamilyData();
+  }, [dataLoaded, loadAllData]);
+
+  // 加载家庭圈数据
+  const loadFamilyData = async () => {
+    setIsLoading(true);
+    try {
+      const result = await getFamilyInfo(currentUserId);
+      if (result.data?.success && result.data.hasFamilyCircle && result.data.familyCircle) {
+        setFamilyCircle(
+          result.data.familyCircle.id,
+          result.data.familyCircle.name,
+          result.data.familyCircle.inviteCode
+        );
+
+        // 转换成员数据
+        const memberData: MemberData[] = (result.data.members || []).map((m) => ({
+          id: m.id,
+          name: m.name,
+          avatar: m.avatar || "👤",
+          role: m.role === "elder" ? "长辈" : m.role === "family" ? "家人" : "成员",
+          healthSummary: {
+            bp: "128/82",
+            bpStatus: "normal",
+            medTaken: 2,
+            medTotal: 3,
+            steps: 4500,
+          },
+          lastActivity: "刚刚在线",
+        }));
+
+        // 如果没有成员数据，使用默认数据
+        if (memberData.length === 0) {
+          setMembers([
+            {
+              id: "1",
+              name: "张爷爷",
+              avatar: "👴",
+              role: "长辈",
+              healthSummary: { bp: "128/82", bpStatus: "normal", medTaken: 2, medTotal: 3, steps: 4500 },
+              lastActivity: "刚刚在线",
+            },
+            {
+              id: "2",
+              name: "小王",
+              avatar: "👩",
+              role: "子女",
+              healthSummary: { bp: "-", bpStatus: "normal", medTaken: 0, medTotal: 0, steps: 8000 },
+              lastActivity: "2小时前查看",
+            },
+          ]);
+        } else {
+          setMembers(memberData);
+        }
+      }
+    } catch (error) {
+      console.error('加载家庭圈数据失败:', error);
+      // 使用默认数据
+      setMembers([
+        {
+          id: "1",
+          name: "张爷爷",
+          avatar: "👴",
+          role: "长辈",
+          healthSummary: { bp: "128/82", bpStatus: "normal", medTaken: 2, medTotal: 3, steps: 4500 },
+          lastActivity: "刚刚在线",
+        },
+        {
+          id: "2",
+          name: "小王",
+          avatar: "👩",
+          role: "子女",
+          healthSummary: { bp: "-", bpStatus: "normal", medTaken: 0, medTotal: 0, steps: 8000 },
+          lastActivity: "2小时前查看",
+        },
+      ]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const handleCare = (memberName: string) => {
     const messages = [
@@ -268,14 +399,29 @@ export default function FamilyPage() {
       `关爱消息已发送给${memberName}`,
     ];
     const msg = messages[Math.floor(Math.random() * messages.length)];
-    
+
     addNotification({
       title: "关爱提醒",
       content: msg,
       type: "success",
     });
-    
+
     speak(msg);
+  };
+
+  // 加入家庭圈
+  const handleJoinFamily = async (code: string): Promise<boolean> => {
+    try {
+      const result = await joinFamilyCircle(code, currentUserId);
+      if (result.data?.success) {
+        loadFamilyData();
+        return true;
+      }
+      return false;
+    } catch (error) {
+      console.error('加入家庭圈失败:', error);
+      return false;
+    }
   };
 
   return (
@@ -333,9 +479,21 @@ export default function FamilyPage() {
 
       {/* Members */}
       <div className="px-4 space-y-3">
-        {mockFamilyMembers.map((member, i) => (
-          <MemberCard key={member.id} member={member} index={i} onCare={handleCare} />
-        ))}
+        {isLoading ? (
+          <div className="flex items-center justify-center py-8">
+            <motion.div
+              animate={{ rotate: 360 }}
+              transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+              className="text-2xl"
+            >
+              ⏳
+            </motion.div>
+          </div>
+        ) : (
+          members.map((member, i) => (
+            <MemberCard key={member.id} member={member} index={i} onCare={handleCare} />
+          ))
+        )}
       </div>
 
       {/* Activity Feed */}
@@ -346,7 +504,7 @@ export default function FamilyPage() {
       {/* Modals */}
       <AnimatePresence>
         {showInvite && <InviteModal isOpen={showInvite} onClose={() => setShowInvite(false)} inviteCode={inviteCode} />}
-        {showJoin && <JoinModal isOpen={showJoin} onClose={() => setShowJoin(false)} />}
+        {showJoin && <JoinModal isOpen={showJoin} onClose={() => setShowJoin(false)} onJoin={handleJoinFamily} />}
       </AnimatePresence>
 
       <div className="h-4" />

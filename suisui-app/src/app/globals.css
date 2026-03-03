@@ -1,207 +1,371 @@
 @import "tailwindcss";
 
+/* ==================== iOS Design System ==================== */
+
 :root {
-  --color-primary: #FF9F40;
-  --color-primary-light: #FFB347;
-  --color-secondary: #7FD8BE;
-  --color-accent: #6C9BCF;
-  --color-warning: #FF6B6B;
-  --color-bg: #FAFAF5;
-  --color-card: #FFFFFF;
-  --color-text: #2D3436;
-  --color-text-secondary: #636E72;
-  --color-border: #E8E8E0;
+  /* iOS Colors - 柔和自然的萌芽色系 */
+  --ios-bg: #F2F2F7;
+  --ios-bg-secondary: #FFFFFF;
+  --ios-bg-tertiary: #E5E5EA;
+  
+  /* 萌芽主题色 */
+  --sprout-primary: #34C759;
+  --sprout-primary-light: #A8E6CF;
+  --sprout-primary-soft: #E8F5E9;
+  
+  /* iOS System Colors */
+  --ios-blue: #007AFF;
+  --ios-green: #34C759;
+  --ios-indigo: #5856D6;
+  --ios-orange: #FF9500;
+  --ios-pink: #FF2D55;
+  --ios-purple: #AF52DE;
+  --ios-red: #FF3B30;
+  --ios-teal: #5AC8FA;
+  --ios-yellow: #FFCC00;
+  
+  /* iOS Grays */
+  --ios-gray: #8E8E93;
+  --ios-gray2: #AEAEB2;
+  --ios-gray3: #C7C7CC;
+  --ios-gray4: #D1D1D6;
+  --ios-gray5: #E5E5EA;
+  --ios-gray6: #F2F2F7;
+  
+  /* Text Colors */
+  --ios-label: #000000;
+  --ios-label-secondary: #3C3C43;
+  --ios-label-tertiary: #3C3C4399;
+  --ios-label-quaternary: #3C3C434D;
+  
+  /* iOS Shadows */
+  --ios-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --ios-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --ios-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+  
+  /* iOS Border Radius */
+  --ios-radius-sm: 8px;
+  --ios-radius-md: 12px;
+  --ios-radius-lg: 16px;
+  --ios-radius-xl: 20px;
+  --ios-radius-2xl: 24px;
+  
+  /* iOS Spacing */
+  --ios-spacing-xs: 4px;
+  --ios-spacing-sm: 8px;
+  --ios-spacing-md: 16px;
+  --ios-spacing-lg: 24px;
+  --ios-spacing-xl: 32px;
 }
 
+/* Dark Mode */
 .dark {
-  --color-primary: #FFB347;
-  --color-primary-light: #FF9F40;
-  --color-secondary: #5BC4A8;
-  --color-accent: #8FB4DC;
-  --color-warning: #FF8585;
-  --color-bg: #1A1A2E;
-  --color-card: #252542;
-  --color-text: #ECECEC;
-  --color-text-secondary: #A0A0B0;
-  --color-border: #3A3A5C;
+  --ios-bg: #000000;
+  --ios-bg-secondary: #1C1C1E;
+  --ios-bg-tertiary: #2C2C2E;
+  
+  --ios-label: #FFFFFF;
+  --ios-label-secondary: #EBEBF599;
+  --ios-label-tertiary: #EBEBF54D;
+  --ios-label-quaternary: #EBEBF52E;
+  
+  --sprout-primary: #30D158;
+  --sprout-primary-soft: #1C3D1F;
 }
 
-@theme inline {
-  --color-background: var(--color-bg);
-  --color-foreground: var(--color-text);
-  --color-primary: #FF9F40;
-  --color-primary-light: #FFB347;
-  --color-secondary: #7FD8BE;
-  --color-accent: #6C9BCF;
-  --color-warning: #FF6B6B;
-}
-
+/* ==================== Base Styles ==================== */
 body {
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-family: -apple-system, "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: var(--ios-bg);
+  color: var(--ios-label);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 17px;
+  line-height: 1.47059;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   max-width: 430px;
   margin: 0 auto;
   min-height: 100vh;
   overflow-x: hidden;
 }
 
-/* 自定义滚动条 */
+/* ==================== iOS Scrollbar ==================== */
 ::-webkit-scrollbar {
-  width: 4px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: #ddd;
-  border-radius: 4px;
+  width: 0;
+  height: 0;
 }
 
-/* 灵宠动画关键帧 */
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
+/* ==================== iOS Typography ==================== */
+.ios-title {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
 }
 
-@keyframes bounce {
-  0%, 100% { transform: translateY(0) scale(1); }
-  30% { transform: translateY(-20px) scale(1.05); }
-  50% { transform: translateY(-10px) scale(0.98); }
-  70% { transform: translateY(-15px) scale(1.02); }
+.ios-title-2 {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
 }
 
-@keyframes wiggle {
-  0%, 100% { transform: rotate(0deg); }
-  25% { transform: rotate(-5deg); }
-  75% { transform: rotate(5deg); }
+.ios-title-3 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
 }
 
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
-  20%, 40%, 60%, 80% { transform: translateX(4px); }
+.ios-headline {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.294;
 }
 
-@keyframes heartbeat {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.15); }
+.ios-body {
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.294;
 }
 
-@keyframes blink {
-  0%, 45%, 55%, 100% { opacity: 1; }
-  50% { opacity: 0; }
+.ios-callout {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.3125;
 }
 
-@keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 5px rgba(255, 159, 64, 0.3); }
-  50% { box-shadow: 0 0 20px rgba(255, 159, 64, 0.6); }
+.ios-subhead {
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.3334;
 }
 
-@keyframes confetti-fall {
-  0% { transform: translateY(-100%) rotate(0deg); opacity: 1; }
-  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+.ios-footnote {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.3846;
 }
 
-@keyframes slideUp {
-  from { transform: translateY(20px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+.ios-caption {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.3334;
 }
 
-@keyframes breathe {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.03); }
+/* ==================== iOS Cards ==================== */
+.ios-card {
+  background: var(--ios-bg-secondary);
+  border-radius: var(--ios-radius-lg);
+  box-shadow: var(--ios-shadow-sm);
 }
 
-.animate-float { animation: float 3s ease-in-out infinite; }
-.animate-bounce-pet { animation: bounce 0.8s ease-in-out; }
-.animate-wiggle { animation: wiggle 0.5s ease-in-out infinite; }
-.animate-shake { animation: shake 0.5s ease-in-out; }
-.animate-heartbeat { animation: heartbeat 1s ease-in-out infinite; }
-.animate-blink { animation: blink 3s ease-in-out infinite; }
-.animate-pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
-.animate-breathe { animation: breathe 3s ease-in-out infinite; }
-.animate-slide-up { animation: slideUp 0.4s ease-out forwards; }
-
-/* 状态条渐变 */
-.progress-hunger { background: linear-gradient(90deg, #FF6B6B, #FF9F40); }
-.progress-energy { background: linear-gradient(90deg, #6C9BCF, #7FD8BE); }
-.progress-mood { background: linear-gradient(90deg, #FF6B6B, #FF69B4); }
-
-/* 灵宠背景渐变 */
-.pet-bg-gradient {
-  background: linear-gradient(180deg, #FFF5E6 0%, #FFE8CC 50%, #FAFAF5 100%);
+.ios-card-elevated {
+  background: var(--ios-bg-secondary);
+  border-radius: var(--ios-radius-lg);
+  box-shadow: var(--ios-shadow-md);
 }
 
-.dark .pet-bg-gradient {
-  background: linear-gradient(180deg, #2A2A4A 0%, #252542 50%, #1A1A2E 100%);
-}
-
-/* 渐变动画 */
-@keyframes gradient {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-.animate-gradient {
-  animation: gradient 3s ease infinite;
-}
-
-/* 滚动条隐藏 */
-.scrollbar-hide {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
-}
-
-/* 毛玻璃效果 */
-.glass {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-}
-
-.dark .glass {
-  background: rgba(37, 37, 66, 0.7);
-}
-
-/* 卡片悬浮效果 */
-.card-hover {
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.card-hover:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
-}
-
-/* 按钮涟漪效果 */
-.ripple {
-  position: relative;
+/* ==================== iOS Lists ==================== */
+.ios-list {
+  background: var(--ios-bg-secondary);
+  border-radius: var(--ios-radius-lg);
   overflow: hidden;
 }
 
-.ripple::after {
-  content: '';
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  top: 0;
-  left: 0;
-  pointer-events: none;
-  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.3) 10%, transparent 10.01%);
-  background-repeat: no-repeat;
-  background-position: 50%;
-  transform: scale(10, 10);
-  opacity: 0;
-  transition: transform 0.5s, opacity 0.5s;
+.ios-list-item {
+  padding: 12px 16px;
+  border-bottom: 0.5px solid var(--ios-gray5);
 }
 
-.ripple:active::after {
-  transform: scale(0, 0);
-  opacity: 1;
-  transition: 0s;
+.ios-list-item:last-child {
+  border-bottom: none;
+}
+
+/* ==================== iOS Buttons ==================== */
+.ios-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  font-weight: 600;
+  padding: 12px 20px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ios-button-primary {
+  background: var(--sprout-primary);
+  color: white;
+}
+
+.ios-button-primary:active {
+  background: #248A3D;
+  transform: scale(0.96);
+}
+
+.ios-button-secondary {
+  background: var(--ios-gray5);
+  color: var(--sprout-primary);
+}
+
+.ios-button-secondary:active {
+  background: var(--ios-gray4);
+  transform: scale(0.96);
+}
+
+/* ==================== iOS Segmented Control ==================== */
+.ios-segmented {
+  display: flex;
+  background: var(--ios-gray5);
+  border-radius: 8px;
+  padding: 2px;
+}
+
+.ios-segment {
+  flex: 1;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  border-radius: 6px;
+  color: var(--ios-label);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.ios-segment-active {
+  background: var(--ios-bg-secondary);
+  box-shadow: var(--ios-shadow-sm);
+}
+
+/* ==================== iOS Toggle ==================== */
+.ios-toggle {
+  appearance: none;
+  width: 51px;
+  height: 31px;
+  background: var(--ios-gray4);
+  border-radius: 16px;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.ios-toggle::after {
+  content: '';
+  position: absolute;
+  width: 27px;
+  height: 27px;
+  background: white;
+  border-radius: 50%;
+  top: 2px;
+  left: 2px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+  transition: transform 0.3s;
+}
+
+.ios-toggle:checked {
+  background: var(--sprout-primary);
+}
+
+.ios-toggle:checked::after {
+  transform: translateX(20px);
+}
+
+/* ==================== Animations ==================== */
+@keyframes ios-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes ios-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+@keyframes ios-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
+}
+
+@keyframes ios-fade-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-ios-bounce {
+  animation: ios-bounce 2s ease-in-out infinite;
+}
+
+.animate-ios-pulse {
+  animation: ios-pulse 2s ease-in-out infinite;
+}
+
+.animate-ios-shake {
+  animation: ios-shake 0.5s ease-in-out;
+}
+
+.animate-ios-fade-in {
+  animation: ios-fade-in 0.4s ease-out;
+}
+
+/* ==================== Status Bars ==================== */
+.status-hunger {
+  background: linear-gradient(90deg, #FF3B30, #FF9500);
+}
+
+.status-energy {
+  background: linear-gradient(90deg, #007AFF, #5AC8FA);
+}
+
+.status-mood {
+  background: linear-gradient(90deg, #FF2D55, #AF52DE);
+}
+
+.status-health {
+  background: linear-gradient(90deg, #34C759, #30D158);
+}
+
+/* ==================== Glass Effect ==================== */
+.ios-glass {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+
+.dark .ios-glass {
+  background: rgba(28, 28, 30, 0.72);
+}
+
+/* ==================== Safe Area ==================== */
+@supports (padding-top: env(safe-area-inset-top)) {
+  body {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* ==================== Reduced Motion ==================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ==================== Hide Scrollbar ==================== */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

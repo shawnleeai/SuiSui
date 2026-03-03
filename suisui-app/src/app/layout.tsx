@@ -8,6 +8,7 @@ import ThemeProvider from "@/components/layout/ThemeProvider";
 import DailyResetChecker from "@/components/layout/DailyResetChecker";
 import MedicationReminder from "@/components/layout/MedicationReminder";
 import PWAProvider from "@/components/layout/PWAProvider";
+import AuthGuard from "@/components/layout/AuthGuard";
 
 export const metadata: Metadata = {
   title: "岁岁 SuiSui - 数字灵宠家庭关怀",
@@ -42,12 +43,14 @@ export default function RootLayout({
           <DailyResetChecker />
           <MedicationReminder />
           <SplashScreen>
-            <main className="max-w-[430px] mx-auto min-h-screen pb-20 relative">
-              <Confetti />
-              {children}
-            </main>
-            <BottomNav />
-            <NotificationToast />
+            <AuthGuard>
+              <main className="max-w-[430px] mx-auto min-h-screen pb-20 relative">
+                <Confetti />
+                {children}
+              </main>
+              <BottomNav />
+              <NotificationToast />
+            </AuthGuard>
           </SplashScreen>
         </ThemeProvider>
       </body>

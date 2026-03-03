@@ -14,17 +14,21 @@ const Pet3D = dynamic(() => import("@/components/pet/Pet3D"), {
   loading: () => (
     <div className="flex items-center justify-center h-full min-h-[300px]">
       <motion.div
-        className="text-5xl"
-        animate={{ scale: [1, 1.2, 1], rotate: [0, 10, -10, 0] }}
-        transition={{ duration: 1.5, repeat: Infinity }}
+        animate={{ scale: [1, 1.1, 1] }}
+        transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+        className="w-24 h-24 rounded-full flex items-center justify-center text-4xl"
+        style={{
+          background: 'linear-gradient(135deg, #A8E6CF, #DCEDC1)',
+          boxShadow: '0 8px 32px rgba(168, 230, 207, 0.4)',
+        }}
       >
-        🐱
+        🌱
       </motion.div>
     </div>
-  )
+  ),
 });
 
-// 任务项组件
+// iOS风格任务项
 function TaskItem({
   task,
   index,
@@ -38,72 +42,67 @@ function TaskItem({
     <motion.div
       initial={{ opacity: 0, x: -20 }}
       animate={{ opacity: 1, x: 0 }}
-      transition={{ delay: 0.4 + index * 0.1, duration: 0.4 }}
-      className={`flex items-center justify-between py-3.5 px-2 group ${
-        index > 0 ? "border-t border-gray-100 dark:border-gray-700/50" : ""
+      transition={{ delay: 0.1 + index * 0.05, duration: 0.3 }}
+      className={`flex items-center justify-between py-3 px-4 ${
+        index > 0 ? "border-t border-[var(--ios-gray5)]" : ""
       }`}
     >
-      <div className="flex items-center gap-3.5">
+      <div className="flex items-center gap-3">
         <motion.button
-          whileTap={{ scale: 0.7 }}
+          whileTap={{ scale: 0.9 }}
           onClick={() => !task.completed && onComplete(task.id)}
-          className={`w-7 h-7 rounded-full border-2 flex items-center justify-center transition-all duration-300 ${
+          className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all duration-200 ${
             task.completed
-              ? "bg-gradient-to-r from-[#7FD8BE] to-[#5BC4A8] border-transparent shadow-lg shadow-[#7FD8BE]/30"
-              : "border-gray-300 dark:border-gray-600 hover:border-[#FF9F40] hover:scale-110"
+              ? "bg-[var(--sprout-primary)] border-[var(--sprout-primary)]"
+              : "border-[var(--ios-gray3)]"
           }`}
         >
           <AnimatePresence>
             {task.completed && (
               <motion.svg
-                initial={{ scale: 0, rotate: -180 }}
-                animate={{ scale: 1, rotate: 0 }}
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
                 exit={{ scale: 0 }}
-                width="14"
-                height="14"
-                viewBox="0 0 14 14"
+                width="12"
+                height="12"
+                viewBox="0 0 12 12"
               >
-                <motion.path
-                  d="M2 7L5.5 10.5L12 3.5"
+                <path
+                  d="M2 6L5 9L10 3"
                   stroke="white"
-                  strokeWidth="2.5"
+                  strokeWidth="2"
                   fill="none"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  initial={{ pathLength: 0 }}
-                  animate={{ pathLength: 1 }}
-                  transition={{ duration: 0.3, delay: 0.1 }}
                 />
               </motion.svg>
             )}
           </AnimatePresence>
         </motion.button>
         <span
-          className={`text-[15px] transition-all duration-300 ${
+          className={`text-[15px] ${
             task.completed
-              ? "line-through text-gray-400 dark:text-gray-500"
-              : "text-gray-700 dark:text-gray-200 font-medium"
+              ? "text-[var(--ios-label-tertiary)] line-through"
+              : "text-[var(--ios-label)]"
           }`}
         >
           {task.title}
         </span>
       </div>
-      <motion.span
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className={`text-xs px-3 py-1 rounded-full font-medium transition-all duration-300 ${
+      <span
+        className={`text-xs px-2 py-1 rounded-full ${
           task.completed
-            ? "bg-gray-100 dark:bg-gray-700 text-gray-500"
-            : "bg-gradient-to-r from-orange-100 to-amber-100 dark:from-orange-900/30 dark:to-amber-900/30 text-[#FF9F40]"
+            ? "bg-[var(--ios-gray6)] text-[var(--ios-gray)]"
+            : "bg-[var(--sprout-primary-soft)] text-[var(--sprout-primary)]"
         }`}
       >
         {task.reward}
-      </motion.span>
+      </span>
     </motion.div>
   );
 }
 
-// 喂药按钮组件
+// iOS风格喂药按钮
 function FeedButton() {
   const { petStatus, petState, feedPet } = useAppStore();
   const isHungry = petStatus.hunger < 40;
@@ -115,26 +114,22 @@ function FeedButton() {
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="flex justify-center py-2"
+      className="flex justify-center py-3"
     >
       <motion.button
-        whileTap={{ scale: 0.92 }}
+        whileTap={{ scale: 0.95 }}
         onClick={feedPet}
         disabled={isEating}
-        className={`relative px-10 py-3.5 rounded-2xl text-white font-bold text-base shadow-xl transition-all duration-300 overflow-hidden ${
+        className={`ios-button ${
           isEating
-            ? "bg-gray-400 cursor-not-allowed"
-            : "bg-gradient-to-r from-[#FF9F40] via-[#FFB347] to-[#FF9F40] bg-[length:200%_100%] animate-gradient hover:shadow-2xl hover:shadow-orange-300/40"
-        }`}
+            ? "bg-[var(--ios-gray4)] text-[var(--ios-gray)]"
+            : "ios-button-primary"
+        } shadow-lg`}
+        style={{
+          boxShadow: isEating ? 'none' : '0 4px 20px rgba(52, 199, 89, 0.4)',
+        }}
       >
-        {!isEating && (
-          <motion.div
-            className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent"
-            animate={{ x: ["-100%", "100%"] }}
-            transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
-          />
-        )}
-        <span className="relative z-10 flex items-center gap-2">
+        <span className="flex items-center gap-2">
           {isEating ? (
             <>
               <motion.span
@@ -143,11 +138,11 @@ function FeedButton() {
               >
                 ⏳
               </motion.span>
-              正在喂食中...
+              喂食中...
             </>
           ) : (
             <>
-              <span className="text-lg">💊</span>
+              <span>💊</span>
               喂药啦
             </>
           )}
@@ -157,13 +152,13 @@ function FeedButton() {
   );
 }
 
-// 灵宠交互区域
+// iOS风格灵宠交互区
 function PetInteraction() {
   const { petState, interactWithPet } = useAppStore();
   const [showHint, setShowHint] = useState(true);
 
   useEffect(() => {
-    const timer = setTimeout(() => setShowHint(false), 5000);
+    const timer = setTimeout(() => setShowHint(false), 4000);
     return () => clearTimeout(timer);
   }, []);
 
@@ -173,22 +168,32 @@ function PetInteraction() {
   };
 
   return (
-    <div className="relative h-full min-h-[340px]">
+    <div className="relative h-full min-h-[300px]">
+      {/* 背景光晕 */}
+      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <div
+          className="w-64 h-64 rounded-full opacity-40"
+          style={{
+            background: 'radial-gradient(circle, rgba(168, 230, 207, 0.5) 0%, transparent 70%)',
+          }}
+        />
+      </div>
+
       <ErrorBoundary
         fallback={
           <div className="flex items-center justify-center h-full min-h-[300px]">
             <motion.div
-              className="text-7xl"
-              animate={{ y: [0, -10, 0] }}
-              transition={{ duration: 1, repeat: Infinity }}
+              animate={{ scale: [1, 1.1, 1] }}
+              transition={{ duration: 2, repeat: Infinity }}
+              className="text-8xl"
             >
-              🐱
+              🌱
             </motion.div>
           </div>
         }
       >
         <div
-          className="absolute inset-0 cursor-pointer active:cursor-grabbing"
+          className="absolute inset-0 cursor-pointer"
           onClick={handleInteraction}
         >
           <Pet3D onInteraction={handleInteraction} />
@@ -198,18 +203,14 @@ function PetInteraction() {
       <AnimatePresence>
         {showHint && petState === "idle" && (
           <motion.div
-            initial={{ opacity: 0, y: 15 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-white/95 dark:bg-gray-800/95 px-4 py-2 rounded-full shadow-lg"
+            className="absolute bottom-6 left-1/2 -translate-x-1/2 ios-glass px-4 py-2 rounded-full"
           >
-            <motion.span
-              animate={{ y: [0, -3, 0] }}
-              transition={{ duration: 0.8, repeat: Infinity }}
-            >
-              👆
-            </motion.span>
-            <span className="text-sm text-gray-600 dark:text-gray-300">点击抚摸我~</span>
+            <span className="text-sm text-[var(--ios-label-secondary)]">
+              点击抚摸芽芽 ✨
+            </span>
           </motion.div>
         )}
       </AnimatePresence>
@@ -217,81 +218,62 @@ function PetInteraction() {
   );
 }
 
-// 健康摘要卡片
+// iOS风格健康摘要
 function HealthSummaryCard() {
   const { bpSys, bpDia, medTaken, medTotal } = useAppStore();
+  const medProgress = (medTaken / medTotal) * 100;
 
   const getBPStatus = () => {
-    if (bpSys < 120 && bpDia < 80) return { text: "理想", color: "text-[#7FD8BE]" };
-    if (bpSys < 140 && bpDia < 90) return { text: "正常", color: "text-[#6C9BCF]" };
-    return { text: "偏高", color: "text-[#FF6B6B]" };
+    if (bpSys < 120 && bpDia < 80) return { text: "理想", color: "#34C759" };
+    if (bpSys < 140 && bpDia < 90) return { text: "正常", color: "#007AFF" };
+    return { text: "偏高", color: "#FF3B30" };
   };
 
   const bpStatus = getBPStatus();
-  const medProgress = (medTaken / medTotal) * 100;
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.5 }}
-      className="mx-4 mt-4 bg-gradient-to-br from-[#6C9BCF]/15 via-[#7FD8BE]/10 to-[#FFB347]/10 dark:from-[#6C9BCF]/20 dark:via-[#7FD8BE]/15 dark:to-[#FFB347]/15 rounded-3xl p-5 shadow-sm"
+      transition={{ delay: 0.3 }}
+      className="mx-4 mt-4 ios-card p-4"
     >
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
-          <motion.div
-            className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#6C9BCF] to-[#7FD8BE] flex items-center justify-center shadow-lg"
-            animate={{ rotate: [0, 5, -5, 0] }}
-            transition={{ duration: 4, repeat: Infinity }}
+          <div
+            className="w-10 h-10 rounded-xl flex items-center justify-center text-xl"
+            style={{ background: 'linear-gradient(135deg, #A8E6CF, #81C784)' }}
           >
-            <span className="text-2xl">💊</span>
-          </motion.div>
+            💊
+          </div>
           <div>
-            <p className="text-base font-bold text-gray-800 dark:text-white">今日健康</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">点击查看详情</p>
+            <p className="ios-headline">今日健康</p>
+            <p className="ios-footnote text-[var(--ios-label-tertiary)]">查看详情 →</p>
           </div>
         </div>
-        <Link
-          href="/health"
-          className="flex items-center gap-1 text-sm text-[#6C9BCF] font-semibold px-4 py-2 bg-white/80 dark:bg-gray-800/80 rounded-full shadow-sm hover:shadow-md transition-all"
-        >
-          详情
-          <motion.span animate={{ x: [0, 3, 0] }} transition={{ duration: 1, repeat: Infinity }}>
-            →
-          </motion.span>
-        </Link>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        {/* 血压卡片 */}
-        <div className="bg-white/70 dark:bg-gray-800/70 rounded-2xl p-3.5">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs text-gray-500 dark:text-gray-400">血压</span>
-            <span className={`text-xs font-medium ${bpStatus.color}`}>{bpStatus.text}</span>
-          </div>
-          <p className="text-2xl font-bold text-gray-800 dark:text-white">
+        <div className="bg-[var(--ios-gray6)] rounded-xl p-3">
+          <p className="ios-footnote text-[var(--ios-label-tertiary)] mb-1">血压</p>
+          <p className="ios-title-3" style={{ color: bpStatus.color }}>
             {bpSys}/{bpDia}
           </p>
-          <p className="text-[10px] text-gray-400 mt-1">mmHg</p>
+          <p className="ios-caption text-[var(--ios-gray)]">mmHg · {bpStatus.text}</p>
         </div>
 
-        {/* 服药卡片 */}
-        <div className="bg-white/70 dark:bg-gray-800/70 rounded-2xl p-3.5">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs text-gray-500 dark:text-gray-400">服药</span>
-            <span className="text-xs font-medium text-[#FF9F40]">
-              {medTaken === medTotal ? "已完成" : "进行中"}
-            </span>
-          </div>
-          <p className="text-2xl font-bold text-gray-800 dark:text-white">
+        <div className="bg-[var(--ios-gray6)] rounded-xl p-3">
+          <p className="ios-footnote text-[var(--ios-label-tertiary)] mb-1">服药</p>
+          <p className="ios-title-3 text-[var(--sprout-primary)]">
             {medTaken}/{medTotal}
           </p>
-          <div className="mt-2 h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+          <div className="mt-1 h-1.5 bg-[var(--ios-gray4)] rounded-full overflow-hidden">
             <motion.div
-              className="h-full bg-gradient-to-r from-[#FF9F40] to-[#FFB347] rounded-full"
+              className="h-full rounded-full"
+              style={{ background: 'var(--sprout-primary)' }}
               initial={{ width: 0 }}
               animate={{ width: `${medProgress}%` }}
-              transition={{ duration: 0.8, delay: 0.6 }}
+              transition={{ duration: 0.5 }}
             />
           </div>
         </div>
@@ -303,7 +285,6 @@ function HealthSummaryCard() {
 export default function HomePage() {
   const {
     petName,
-    petType,
     tasks,
     completeTask,
     petStatus,
@@ -312,126 +293,98 @@ export default function HomePage() {
     setPetState,
     setPetMessage,
     notifications,
+    dataLoaded,
+    loadAllData,
+    checkAndResetDaily,
   } = useAppStore();
+
   const unread = notifications.filter((n) => !n.read).length;
 
-  // 获取灵宠对应的emoji
-  const getPetEmoji = () => {
-    const emojis: Record<string, string> = {
-      cat: "🐱",
-      bear: "🐻",
-      panda: "🐼",
-      dog: "🐶",
-      fox: "🦊",
-    };
-    return emojis[petType] || "🐱";
-  };
+  useEffect(() => {
+    checkAndResetDaily();
+    if (!dataLoaded) {
+      loadAllData();
+    }
+  }, [dataLoaded, loadAllData, checkAndResetDaily]);
 
   useEffect(() => {
     if (petStatus.hunger < 30 && petState === "idle") {
       setPetState("hungry");
-      setPetMessage("主人...我有点饿了，该吃药了吗？");
+      setPetMessage("主人，我有点饿了，该吃药了吗？");
     }
   }, [petStatus.hunger, petState, setPetState, setPetMessage]);
 
   return (
     <PageTransition>
-      <div className="min-h-screen pb-20">
-        {/* 顶部导航 */}
+      <div className="min-h-screen pb-24" style={{ background: 'var(--ios-bg)' }}>
+        {/* iOS风格导航栏 */}
         <motion.header
-          initial={{ opacity: 0, y: -20 }}
+          initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="sticky top-0 z-20 flex items-center justify-between px-5 pt-5 pb-3 bg-gradient-to-b from-[#FAFAF5] via-[#FAFAF5] to-transparent dark:from-[#1A1A2E] dark:to-transparent"
+          className="sticky top-0 z-20 px-4 pt-4 pb-2 ios-glass"
         >
-          <div>
-            <h1 className="text-2xl font-bold text-gray-800 dark:text-white flex items-center gap-2">
-              <motion.span
-                animate={{ rotate: [0, 10, -10, 0] }}
-                transition={{ duration: 2, repeat: Infinity, repeatDelay: 3 }}
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="ios-title-2 flex items-center gap-2">
+                <span className="text-2xl">🌱</span>
+                <span className="text-[var(--sprout-primary)]">{petName}</span>
+              </h1>
+              <p className="ios-footnote text-[var(--ios-label-tertiary)] mt-0.5">
+                {new Date().toLocaleDateString("zh-CN", {
+                  month: "long",
+                  day: "numeric",
+                  weekday: "long",
+                })}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Link
+                href="/settings"
+                className="w-9 h-9 rounded-full bg-[var(--ios-gray6)] flex items-center justify-center text-lg"
               >
-                {getPetEmoji()}
-              </motion.span>
-              <span className="bg-gradient-to-r from-[#FF9F40] to-[#FF6B6B] bg-clip-text text-transparent">
-                {petName}
-              </span>
-            </h1>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 ml-0.5">
-              {new Date().toLocaleDateString("zh-CN", {
-                month: "long",
-                day: "numeric",
-                weekday: "long",
-              })}
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <Link
-              href="/settings"
-              className="w-10 h-10 rounded-xl bg-white dark:bg-gray-800 shadow-sm flex items-center justify-center text-lg hover:shadow-md transition-all"
-            >
-              ⚙️
-            </Link>
-            <Link href="/family" className="relative">
-              <motion.div
-                whileTap={{ scale: 0.9 }}
-                className="w-10 h-10 rounded-xl bg-white dark:bg-gray-800 shadow-sm flex items-center justify-center text-lg hover:shadow-md transition-all"
-              >
-                🔔
-              </motion.div>
-              <AnimatePresence>
-                {unread > 0 && (
-                  <motion.span
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    exit={{ scale: 0 }}
-                    className="absolute -top-1 -right-1 bg-gradient-to-r from-[#FF6B6B] to-[#FF8585] text-white text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center shadow-lg"
-                  >
-                    {unread}
-                  </motion.span>
-                )}
-              </AnimatePresence>
-            </Link>
+                ⚙️
+              </Link>
+              <Link href="/family" className="relative">
+                <div className="w-9 h-9 rounded-full bg-[var(--ios-gray6)] flex items-center justify-center text-lg">
+                  🔔
+                </div>
+                <AnimatePresence>
+                  {unread > 0 && (
+                    <motion.span
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      exit={{ scale: 0 }}
+                      className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-[var(--ios-red)] text-white text-[10px] font-semibold rounded-full flex items-center justify-center"
+                    >
+                      {unread}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </Link>
+            </div>
           </div>
         </motion.header>
 
-        {/* 灵宠展示区 */}
-        <div className="relative mx-4 rounded-3xl overflow-hidden shadow-xl">
-          {/* 背景装饰 */}
-          <div className="absolute inset-0 bg-gradient-to-b from-[#FFF5E6] via-[#FFE8CC] to-[#FFF5E6] dark:from-[#2A2A4A] dark:via-[#252542] dark:to-[#2A2A4A]">
-            {/* 云朵装饰 */}
-            <motion.div
-              className="absolute top-6 left-8 text-3xl opacity-30"
-              animate={{ y: [0, -8, 0], opacity: [0.3, 0.4, 0.3] }}
-              transition={{ duration: 4, repeat: Infinity }}
-            >
-              ☁️
-            </motion.div>
-            <motion.div
-              className="absolute top-10 right-12 text-2xl opacity-20"
-              animate={{ y: [0, -6, 0], opacity: [0.2, 0.3, 0.2] }}
-              transition={{ duration: 5, repeat: Infinity, delay: 1 }}
-            >
-              ☁️
-            </motion.div>
-            <motion.div
-              className="absolute bottom-20 left-6 text-xl opacity-15"
-              animate={{ y: [0, -4, 0] }}
-              transition={{ duration: 6, repeat: Infinity, delay: 2 }}
-            >
-              ☁️
-            </motion.div>
-          </div>
-
-          {/* 灵宠3D区域 */}
-          <div className="relative min-h-[340px]">
+        {/* iOS风格灵宠展示区 */}
+        <div className="mx-4 mt-3 ios-card overflow-hidden">
+          <div
+            className="relative min-h-[300px]"
+            style={{
+              background: 'linear-gradient(180deg, rgba(168, 230, 207, 0.3) 0%, rgba(220, 237, 193, 0.2) 100%)',
+            }}
+          >
             <Suspense
               fallback={
-                <div className="flex items-center justify-center h-full min-h-[340px]">
+                <div className="flex items-center justify-center h-full min-h-[300px]">
                   <motion.div
-                    className="text-5xl"
-                    animate={{ scale: [1, 1.2, 1], rotate: [0, 10, -10, 0] }}
+                    animate={{ scale: [1, 1.1, 1] }}
                     transition={{ duration: 1.5, repeat: Infinity }}
+                    className="w-20 h-20 rounded-full flex items-center justify-center text-3xl"
+                    style={{
+                      background: 'linear-gradient(135deg, #A8E6CF, #DCEDC1)',
+                    }}
                   >
-                    {getPetEmoji()}
+                    🌱
                   </motion.div>
                 </div>
               }
@@ -441,67 +394,52 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* 灵宠对话气泡 */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.2 }}
-          className="px-4 -mt-2 relative z-10"
-        >
+        {/* iOS风格对话气泡 */}
+        <AnimatePresence mode="wait">
           {petMessage && (
             <motion.div
               key={petMessage}
-              initial={{ opacity: 0, y: 10, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              className="bg-white/95 dark:bg-gray-800/95 backdrop-blur-xl rounded-2xl p-4 shadow-lg text-center border border-gray-100 dark:border-gray-700"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              className="mx-4 mt-3 ios-glass rounded-2xl p-3 text-center"
             >
-              <div className="flex items-center justify-center gap-2">
-                <motion.span
-                  animate={{ scale: [1, 1.2, 1] }}
-                  transition={{ duration: 1, repeat: Infinity }}
-                  className="text-lg"
-                >
-                  💬
-                </motion.span>
-                <p className="text-sm text-gray-700 dark:text-gray-200 font-medium">{petMessage}</p>
-              </div>
+              <p className="ios-body text-[var(--ios-label)]">{petMessage}</p>
             </motion.div>
           )}
-        </motion.div>
+        </AnimatePresence>
 
         {/* 喂药按钮 */}
         <FeedButton />
 
-        {/* 状态条 */}
+        {/* iOS风格状态条 */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.25 }}
-          className="mx-4 mt-3 bg-white dark:bg-gray-800 rounded-3xl shadow-sm overflow-hidden"
+          transition={{ delay: 0.2 }}
+          className="mx-4 mt-3 ios-card"
         >
           <PetStatus />
         </motion.div>
 
-        {/* 今日任务 */}
+        {/* iOS风格任务列表 */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.35 }}
-          className="mx-4 mt-4 bg-white dark:bg-gray-800 rounded-3xl shadow-sm overflow-hidden"
+          transition={{ delay: 0.25 }}
+          className="mx-4 mt-3 ios-card overflow-hidden"
         >
-          <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-700/50">
+          <div className="px-4 py-3 border-b border-[var(--ios-gray5)]">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-gray-800 dark:text-white flex items-center gap-2">
-                <span className="text-xl">📋</span>
-                今日任务
-              </h2>
+              <h2 className="ios-headline">今日任务</h2>
               <div className="flex items-center gap-2">
-                <span className="text-sm text-gray-500 dark:text-gray-400">
+                <span className="ios-footnote text-[var(--ios-label-tertiary)]">
                   {tasks.filter((t) => t.completed).length}/{tasks.length}
                 </span>
-                <div className="w-16 h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                <div className="w-12 h-1 bg-[var(--ios-gray4)] rounded-full overflow-hidden">
                   <motion.div
-                    className="h-full bg-gradient-to-r from-[#7FD8BE] to-[#5BC4A8] rounded-full"
+                    className="h-full rounded-full"
+                    style={{ background: 'var(--sprout-primary)' }}
                     initial={{ width: 0 }}
                     animate={{
                       width: `${(tasks.filter((t) => t.completed).length / tasks.length) * 100}%`,
@@ -512,7 +450,7 @@ export default function HomePage() {
               </div>
             </div>
           </div>
-          <div className="px-4">
+          <div>
             {tasks.map((task, i) => (
               <TaskItem key={task.id} task={task} index={i} onComplete={completeTask} />
             ))}

@@ -42,8 +42,15 @@ export async function GET(request: NextRequest) {
     const bpRecords = records.filter((r) => r.type === "bp");
     const avgBP = bpRecords.length > 0
       ? bpRecords.reduce((acc, r) => {
-          const value = JSON.parse(r.value);
-          return { sys: acc.sys + value.sys, dia: acc.dia + value.dia, count: acc.count + 1 };
+          try {
+            const value = JSON.parse(r.value);
+            if (typeof value.sys === 'number' && typeof value.dia === 'number') {
+              return { sys: acc.sys + value.sys, dia: acc.dia + value.dia, count: acc.count + 1 };
+            }
+          } catch {
+            console.warn('Invalid BP value:', r.value);
+          }
+          return acc;
         }, { sys: 0, dia: 0, count: 0 })
       : null;
 

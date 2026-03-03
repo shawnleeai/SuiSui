@@ -8,25 +8,24 @@ datasource db {
 }
 
 model User {
-  id             String        @id @default(cuid())
-  phone          String        @unique
+  id             String         @id @default(cuid())
+  phone          String         @unique
   name           String
   avatar         String?
-  petName        String        @default("岁岁")
-  petType        String        @default("cat")
-  petHunger      Int           @default(50)
-  petEnergy      Int           @default(50)
-  petMood        Int           @default(70)
+  petName        String         @default("岁岁")
+  petType        String         @default("cat")
+  petHunger      Int            @default(50)
+  petEnergy      Int            @default(50)
+  petMood        Int            @default(70)
   familyCircleId String?
-  familyCircle   FamilyCircle? @relation(fields: [familyCircleId], references: [id], onDelete: SetNull)
-  role           String        @default("member")
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
-
-  healthRecords HealthRecord[]
-  chatMessages  ChatMessage[]
-  medications   Medication[]
-  notifications Notification[]
+  role           String         @default("member")
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  chatMessages   ChatMessage[]
+  healthRecords  HealthRecord[]
+  medications    Medication[]
+  notifications  Notification[]
+  familyCircle   FamilyCircle?  @relation(fields: [familyCircleId], references: [id])
 
   @@index([familyCircleId])
 }
@@ -44,10 +43,10 @@ model FamilyCircle {
 model HealthRecord {
   id         String   @id @default(cuid())
   userId     String
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   type       String
   value      String
   recordedAt DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([recordedAt])
@@ -56,12 +55,12 @@ model HealthRecord {
 model ChatMessage {
   id        String   @id @default(cuid())
   userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   role      String
   content   String
   emotion   String?
   action    String?
   createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([createdAt])
@@ -70,12 +69,12 @@ model ChatMessage {
 model Medication {
   id        String   @id @default(cuid())
   userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   name      String
   time      String
   dosage    String?
   enabled   Boolean  @default(true)
   createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([userId, time])
@@ -84,14 +83,43 @@ model Medication {
 model Notification {
   id        String   @id @default(cuid())
   userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   title     String
   content   String
   type      String
   read      Boolean  @default(false)
   createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([userId, read])
   @@index([createdAt])
+}
+
+// 验证码表
+model VerificationCode {
+  id        String   @id @default(cuid())
+  phone     String
+  code      String
+  type      String   // login, register, reset
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([phone])
+  @@index([phone, code])
+  @@index([expiresAt])
+}
+
+// 推送订阅表
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  endpoint  String
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@unique([userId, endpoint])
 }

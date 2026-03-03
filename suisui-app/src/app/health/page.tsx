@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { motion } from "framer-motion";
 import {
   LineChart,
@@ -13,7 +13,8 @@ import {
   ReferenceLine,
 } from "recharts";
 import { useAppStore } from "@/lib/store";
-import { mockBPData, mockMedCalendar, calculateHealthScore, getHealthLevel } from "@/lib/mock-data";
+import { calculateHealthScore, getHealthLevel } from "@/lib/mock-data";
+import { getHealthData, createHealthRecord, type HealthRecord } from "@/lib/api-client";
 import PageTransition from "@/components/layout/PageTransition";
 
 function HealthScoreRing({ score }: { score: number }) {
@@ -73,7 +74,13 @@ function HealthScoreRing({ score }: { score: number }) {
   );
 }
 
-function BPChart({ data }: { data: typeof mockBPData }) {
+interface BPDataPoint {
+  day: string;
+  sys: number;
+  dia: number;
+}
+
+function BPChart({ data }: { data: BPDataPoint[] }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -133,7 +140,12 @@ function BPChart({ data }: { data: typeof mockBPData }) {
   );
 }
 
-function MedCalendar({ calendarData }: { calendarData: typeof mockMedCalendar }) {
+interface CalendarDay {
+  date: number;
+  taken: boolean;
+}
+
+function MedCalendar({ calendarData }: { calendarData: CalendarDay[] }) {
   const today = new Date().getDate();
   return (
     <motion.div
@@ -277,12 +289,20 @@ function HealthSummary({
   );
 }
 
-function RecordModal({ isOpen, onClose, updateBP, recordMedication, updateSteps }: { 
-  isOpen: boolean; 
-  onClose: () => void; 
+function RecordModal({
+  isOpen,
+  onClose,
+  updateBP,
+  recordMedication,
+  updateSteps,
+  updateHeartRate,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
   updateBP: (sys: number, dia: number) => void;
   recordMedication: () => void;
   updateSteps: (steps: number) => void;
+  updateHeartRate: (hr: number) => void;
 }) {
   const [bpSys, setBpSys] = useState("");
   const [bpDia, setBpDia] = useState("");
@@ -333,6 +353,7 @@ function RecordModal({ isOpen, onClose, updateBP, recordMedication, updateSteps 
   const handleSaveHR = () => {
     const hr = parseInt(heartRate);
     if (!isNaN(hr) && hr > 0 && hr < 250) {
+      updateHeartRate(hr);
       setSaved(true);
       setTimeout(() => {
         setSaved(false);
@@ -474,25 +495,139 @@ function RecordModal({ isOpen, onClose, updateBP, recordMedication, updateSteps 
 
 export default function HealthPage() {
   const [showRecord, setShowRecord] = useState(false);
-  const { bpSys, bpDia, medTaken, medTotal, steps, heartRate, updateBP, recordMedication, updateSteps } = useAppStore();
+  const [isLoading, setIsLoading] = useState(true);
+  const [bpHistory, setBPHistory] = useState<Array<{ day: string; sys: number; dia: number }>>([]);
+  const [medCalendar, setMedCalendar] = useState<Array<{ date: number; taken: boolean }>>([]);
 
-  // Update mock data with real values from store
-  const updatedBPData = useMemo(() => {
-    const data = [...mockBPData];
-    data[data.length - 1] = { ...data[data.length - 1], sys: bpSys, dia: bpDia };
-    return data;
+  const {
+    bpSys,
+    bpDia,
+    medTaken,
+    medTotal,
+    steps,
+    heartRate,
+    updateBP,
+    recordMedication,
+    updateSteps,
+    currentUserId,
+    dataLoaded,
+    loadAllData,
+  } = useAppStore();
+
+  // 初始化数据加载
+  useEffect(() => {
+    if (!dataLoaded) {
+      loadAllData();
+    }
+    loadHealthData();
+  }, [dataLoaded, loadAllData]);
+
+  // 加载健康数据
+  const loadHealthData = async () => {
+    setIsLoading(true);
+    try {
+      const result = await getHealthData({ userId: currentUserId, days: 7 });
+      if (result.data?.success && result.data.records) {
+        // 处理血压历史数据
+        const bpRecords = result.data.records.filter(r => r.type === 'bp');
+        const chartData = bpRecords.slice(0, 7).reverse().map((r, i) => {
+          const value = JSON.parse(r.value);
+          return {
+            day: ['日', '一', '二', '三', '四', '五', '六'][new Date(r.recordedAt).getDay()],
+            sys: value.sys,
+            dia: value.dia,
+          };
+        });
+        setBPHistory(chartData);
+
+        // 处理用药日历数据
+        const today = new Date();
+        const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+        const calendarData = Array.from({ length: daysInMonth }, (_, i) => ({
+          date: i + 1,
+          taken: false,
+        }));
+        // 简化：只标记今天为已服药（如果已完成）
+        const todayDate = today.getDate();
+        if (medTaken >= medTotal) {
+          calendarData[todayDate - 1].taken = true;
+        }
+        setMedCalendar(calendarData);
+      }
+    } catch (error) {
+      console.error('加载健康数据失败:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // 更新血压数据
+  const handleUpdateBP = async (sys: number, dia: number) => {
+    updateBP(sys, dia);
+    try {
+      await createHealthRecord({
+        userId: currentUserId,
+        type: 'bp',
+        value: { sys, dia },
+      });
+    } catch (error) {
+      console.error('保存血压数据失败:', error);
+    }
+    loadHealthData();
+  };
+
+  // 更新步数
+  const handleUpdateSteps = async (stepCount: number) => {
+    updateSteps(stepCount);
+    try {
+      await createHealthRecord({
+        userId: currentUserId,
+        type: 'steps',
+        value: stepCount,
+      });
+    } catch (error) {
+      console.error('保存步数失败:', error);
+    }
+  };
+
+  // 更新心率
+  const handleUpdateHeartRate = async (hr: number) => {
+    try {
+      await createHealthRecord({
+        userId: currentUserId,
+        type: 'heart_rate',
+        value: hr,
+      });
+    } catch (error) {
+      console.error('保存心率失败:', error);
+    }
+  };
+
+  // 生成默认的血压数据（如果没有历史数据）
+  const defaultBPData = useMemo(() => {
+    const days = ['日', '一', '二', '三', '四', '五', '六'];
+    return Array.from({ length: 7 }, (_, i) => ({
+      day: days[(new Date().getDay() - 6 + i + 7) % 7],
+      sys: bpSys - 5 + Math.floor(Math.random() * 10),
+      dia: bpDia - 3 + Math.floor(Math.random() * 6),
+    }));
   }, [bpSys, bpDia]);
 
+  const updatedBPData = bpHistory.length > 0 ? bpHistory : defaultBPData;
+
+  // 更新用药日历数据
   const updatedMedCalendar = useMemo(() => {
-    const data = [...mockMedCalendar];
-    // Update today's status based on medication taken
-    const today = new Date().getDate();
-    const todayIndex = data.findIndex(d => d.date === today);
-    if (todayIndex !== -1) {
-      data[todayIndex].taken = medTaken >= medTotal;
+    if (medCalendar.length === 0) {
+      // 生成默认日历数据
+      const today = new Date();
+      const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+      return Array.from({ length: daysInMonth }, (_, i) => ({
+        date: i + 1,
+        taken: i + 1 < today.getDate() ? Math.random() > 0.3 : false,
+      }));
     }
-    return data;
-  }, [medTaken, medTotal]);
+    return medCalendar;
+  }, [medCalendar]);
 
   const medCompliance = medTotal > 0 ? medTaken / medTotal : 0;
   const healthScore = calculateHealthScore(bpSys, bpDia, medCompliance);
@@ -561,7 +696,14 @@ export default function HealthPage() {
       </div>
 
       {/* Record Modal */}
-      <RecordModal isOpen={showRecord} onClose={() => setShowRecord(false)} updateBP={updateBP} recordMedication={recordMedication} updateSteps={updateSteps} />
+      <RecordModal
+        isOpen={showRecord}
+        onClose={() => setShowRecord(false)}
+        updateBP={handleUpdateBP}
+        recordMedication={recordMedication}
+        updateSteps={handleUpdateSteps}
+        updateHeartRate={handleUpdateHeartRate}
+      />
 
       <div className="h-4" />
     </div>

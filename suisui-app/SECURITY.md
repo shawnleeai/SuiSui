@@ -2,33 +2,54 @@
 
 本文档说明 SuiSui 项目的安全配置和最佳实践。
 
+## ⚠️ 重要安全提醒
+
+### 上传 GitHub 前必读
+
+1. **永远不要提交 `.env` 文件**
+   - `.env` 已在 `.gitignore` 中配置
+   - 使用 `.env.example` 作为模板
+
+2. **永远不要提交数据库文件**
+   - `*.db` 已在 `.gitignore` 中配置
+   - 包含真实用户数据的数据库文件不应上传
+
+3. **确保所有密钥都已从代码中移除**
+   - JWT_SECRET 必须从环境变量读取
+   - VAPID 密钥必须从环境变量读取
+   - OpenAI API Key 必须从环境变量读取
+
 ## 环境变量配置
 
 ### 必需配置
 
-项目使用 `.env` 文件存储敏感配置，请确保：
-
-1. **不要提交 `.env` 文件到 Git**
-   - `.env` 已在 `.gitignore` 中配置
-
-2. **使用 `.env.example` 作为模板**
-   - 复制 `.env.example` 为 `.env`
-   - 填写实际的配置值
-
-### 配置项说明
-
-| 变量名 | 说明 | 示例 |
-|--------|------|------|
+| 变量名 | 说明 | 如何生成 |
+|--------|------|----------|
 | `DATABASE_URL` | 数据库连接字符串 | `file:./dev.db` |
-| `OPENAI_API_KEY` | OpenAI API 密钥 | `sk-xxxxx...` |
-| `NEXT_PUBLIC_API_URL` | API 地址（可选） | `https://api.example.com` |
+| `JWT_SECRET` | JWT 签名密钥 | `node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"` |
 
-### 安全检查
+### 可选配置
 
-应用会自动检查 OpenAI API Key 的有效性：
-- 必须以 `sk-` 开头
-- 长度至少 20 个字符
-- 不能是默认占位符 `sk-your-openai-api-key-here`
+| 变量名 | 说明 | 如何获取 |
+|--------|------|----------|
+| `OPENAI_API_KEY` | OpenAI API 密钥 | https://platform.openai.com/api-keys |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Web Push 公钥 | `npx web-push generate-vapid-keys` |
+| `VAPID_PRIVATE_KEY` | Web Push 私钥 | `npx web-push generate-vapid-keys` |
+| `CRON_SECRET` | 定时任务密钥 | `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
+
+### 快速开始
+
+```bash
+# 1. 复制环境变量模板
+cp .env.example .env
+
+# 2. 生成 JWT_SECRET
+node -e "console.log('JWT_SECRET=' + require('crypto').randomBytes(64).toString('hex'))"
+
+# 3. 将生成的密钥填入 .env 文件
+# 4. 如需 AI 对话功能，填入 OPENAI_API_KEY
+# 5. 如需推送功能，生成 VAPID 密钥对
+```
 
 ## API 安全
 
@@ -53,6 +74,10 @@
 
 3. **CSRF 防护**
    - Next.js 内置 CSRF 令牌
+
+4. **JWT 认证**
+   - 所有敏感 API 需要 Bearer Token
+   - Token 有效期 7 天
 
 ## 数据库安全
 
@@ -86,11 +111,17 @@ model User {
 ❌ 错误:
 ```typescript
 const apiKey = "sk-xxxxx";
+const jwtSecret = "my-secret-key";
 ```
 
 ✅ 正确:
 ```typescript
 const apiKey = process.env.OPENAI_API_KEY;
+const jwtSecret = process.env.JWT_SECRET;
+
+if (!jwtSecret) {
+  throw new Error('JWT_SECRET is required');
+}
 ```
 
 ### 2. 验证所有用户输入
@@ -131,7 +162,10 @@ import { ErrorBoundary } from "@/components/layout/ErrorBoundary";
 
 ### 生产环境检查清单
 
-- [ ] 确保所有 API Keys 已设置
+- [ ] 设置强随机 JWT_SECRET（至少 64 字节）
+- [ ] 设置 OpenAI API Key（如需 AI 功能）
+- [ ] 生成并设置 VAPID 密钥对（如需推送功能）
+- [ ] 设置 CRON_SECRET（如需定时任务）
 - [ ] 启用 HTTPS
 - [ ] 配置 CSP (Content Security Policy)
 - [ ] 设置适当的 CORS 策略
@@ -144,6 +178,29 @@ import { ErrorBoundary } from "@/components/layout/ErrorBoundary";
 **开发环境**: 使用 `.env.local`
 
 **生产环境**: 通过部署平台的环境变量配置（如 Vercel、Docker）
+
+```bash
+# Vercel 示例
+vercel env add JWT_SECRET
+vercel env add OPENAI_API_KEY
+vercel env add VAPID_PRIVATE_KEY
+```
+
+## 安全检查脚本
+
+在提交代码前运行以下检查：
+
+```bash
+# 检查是否包含敏感信息
+grep -r "sk-[a-zA-Z0-9]\{20,\}" --include="*.ts" --include="*.tsx" src/ || true
+grep -r "JWT_SECRET.*=" --include="*.ts" src/lib/auth.ts || true
+
+# 确保 .env 被忽略
+git check-ignore .env
+
+# 确保数据库文件被忽略
+git check-ignore prisma/dev.db
+```
 
 ## 报告安全问题
 
@@ -159,3 +216,4 @@ import { ErrorBoundary } from "@/components/layout/ErrorBoundary";
 - [Next.js 安全最佳实践](https://nextjs.org/docs/security)
 - [OWASP Top 10](https://owasp.org/www-project-top-ten/)
 - [Prisma 安全](https://www.prisma.io/docs/guides/performance-and-optimization#use-indexes)
+- [Web Push VAPID 密钥生成](https://www.npmjs.com/package/web-push)
